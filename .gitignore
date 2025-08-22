@@ -52,4 +52,7 @@ ehthumbs.db
 # Package manager files
 package-lock.json
 yarn.lock
-pnpm-lock.yaml
+pnpm-lock.yaml# Logs 
+*.suo 
+# Logs 
+*.suo 
