@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>羊了个羊 - 趣味消除游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5CF6', // 主色调：紫色
+                        secondary: '#F97316', // 辅助色：橙色
+                        accent: '#10B981', // 强调色：绿色
+                    },
+                    fontFamily: {
+                        game: ['"Comic Sans MS"', '"Marker Felt"', 'sans-serif'],
+                    }
+                },
+            }
+        }
+    </script>
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-blue-50 min-h-screen font-game text-gray-800 overflow-x-hidden">
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
+        <!-- 游戏标题 -->
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-primary flex items-center justify-center gap-3">
+                <i class="fa fa-paw text-secondary animate-bounce"></i>
+                羊了个羊
+                <i class="fa fa-paw text-secondary animate-bounce"></i>
+            </h1>
+            <p class="text-gray-600 mt-2">找出三个相同的图案进行消除，挑战你的观察力！</p>
+        </header>
+        
+        <!-- 游戏状态信息 -->
+        <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+            <div class="bg-white rounded-lg p-3 shadow-md flex items-center gap-2">
+                <i class="fa fa-star text-yellow-500"></i>
+                <span>分数: <span id="score" class="font-bold text-primary">0</span></span>
+            </div>
+            <div class="bg-white rounded-lg p-3 shadow-md flex items-center gap-2">
+                <i class="fa fa-clock-o text-secondary"></i>
+                <span>时间: <span id="time" class="font-bold text-primary">0</span>秒</span>
+            </div>
+            <div class="bg-white rounded-lg p-3 shadow-md flex items-center gap-2">
+                <i class="fa fa-cubes text-accent"></i>
+                <span>剩余: <span id="remaining" class="font-bold text-primary">0</span></span>
+            </div>
+            <div class="bg-white rounded-lg p-3 shadow-md flex items-center gap-2">
+                <i class="fa fa-signal text-purple-600"></i>
+                <span>关卡: <span id="level" class="font-bold text-primary">1</span></span>
+            </div>
+        </div>
+        
+        <!-- 道具栏 -->
+        <div class="flex justify-center gap-3 mb-6 flex-wrap">
+            <button id="shuffleBtn" class="bg-white hover:bg-purple-100 text-primary font-bold py-2 px-4 rounded-full shadow-md flex items-center gap-2 transition-all">
+                <i class="fa fa-random"></i> 洗牌
+                <span class="bg-primary text-white text-xs px-2 py-1 rounded-full">3</span>
+            </button>
+            <button id="removeBtn" class="bg-white hover:bg-orange-100 text-secondary font-bold py-2 px-4 rounded-full shadow-md flex items-center gap-2 transition-all">
+                <i class="fa fa-trash"></i> 移除
+                <span class="bg-secondary text-white text-xs px-2 py-1 rounded-full">2</span>
+            </button>
+            <button id="hintBtn" class="bg-white hover:bg-green-100 text-accent font-bold py-2 px-4 rounded-full shadow-md flex items-center gap-2 transition-all">
+                <i class="fa fa-lightbulb-o"></i> 提示
+                <span class="bg-accent text-white text-xs px-2 py-1 rounded-full">1</span>
+            </button>
+            <button id="restartBtn" class="bg-white hover:bg-red-100 text-red-500 font-bold py-2 px-4 rounded-full shadow-md flex items-center gap-2 transition-all">
+                <i class="fa fa-refresh"></i> 重玩
+            </button>
+        </div>
+        
+        <!-- 游戏区域 -->
+        <div class="relative bg-white rounded-xl shadow-lg p-4 md:p-6 mb-6 overflow-hidden">
+            <!-- 卡片堆叠区域 -->
+            <div id="gameBoard" class="relative w-full h-[400px] md:h-[450px]">
+                <!-- 卡片将通过JS动态生成 -->
+                <div class="absolute inset-0 flex items-center justify-center text-gray-400" id="boardStartMessage">
+                    <div class="text-center">
+                        <i class="fa fa-play-circle-o text-5xl text-primary mb-3 animate-pulse"></i>
+                        <p>点击开始游戏</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 放置区 - 固定7个格子 -->
+        <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+            <h3 class="text-center mb-3 text-gray-600">放置区</h3>
+            <div id="holder" class="flex justify-center gap-3 min-h-[80px] p-2">
+                <!-- 固定7个格子 -->
+                <div class="holder-slot" data-index="0"></div>
+                <div class="holder-slot" data-index="1"></div>
+                <div class="holder-slot" data-index="2"></div>
+                <div class="holder-slot" data-index="3"></div>
+                <div class="holder-slot" data-index="4"></div>
+                <div class="holder-slot" data-index="5"></div>
+                <div class="holder-slot" data-index="6"></div>
+            </div>
+        </div>
+        
+        <!-- 开始游戏信息 -->
+        <div id="startMessage" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 cursor-pointer" onclick="window.startGame()">
+            <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center">
+                <h2 class="text-3xl font-bold mb-4 text-primary">小羊消除游戏</h2>
+                <p class="text-gray-600 mb-6">点击开始游戏</p>
+                <div class="animate-bounce">
+                    <i class="fa fa-arrow-down text-xl text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏结果弹窗 -->
+        <div id="resultModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 transform transition-all">
+                <h2 id="resultTitle" class="text-3xl font-bold text-center mb-4"></h2>
+                <p id="resultMessage" class="text-center mb-6 text-gray-600"></p>
+                <div class="flex justify-center gap-4">
+                    <button id="modalRestartBtn" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full shadow-md transition-all">
+                        再玩一次
+                    </button>
+                    <button id="modalNextLevelBtn" class="bg-accent hover:bg-accent/90 text-white font-bold py-3 px-8 rounded-full shadow-md transition-all hidden">
+                        下一关
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏说明 -->
+        <footer class="text-center text-gray-500 text-sm mt-8">
+            <p>游戏规则：点击卡片将其放入放置区，当有三个相同图案时会自动消除</p>
+            <p class="mt-1">放置区最多放7张卡片，放满后无法继续游戏则失败</p>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { initGame } from './js/game-core.js';
+        
+        // 当DOM加载完成后初始化游戏
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+        });
+    </script>
+</body>
+</html>

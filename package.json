@@ -1,0 +1,21 @@
+{
+  "name": "sheep-elimination-game",
+  "version": "1.0.0",
+  "description": "羊了个羊 - 趣味消除游戏",
+  "main": "index.html",
+  "scripts": {
+    "dev": "http-server -c-1",
+    "build": "mkdir -p dist && copyfiles index.html css\\* js\\* dist/",
+    "prebuild": "rimraf dist",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "http-server": "^14.1.1"
+  },
+  "devDependencies": {
+    "copyfiles": "^2.4.1",
+    "rimraf": "^3.0.2"
+  },
+  "author": "",
+  "license": "MIT"
+}
