@@ -1,0 +1,68 @@
+# 手动推送指南：羊了个羊消除游戏项目
+
+## 推送失败原因分析
+从错误信息来看，推送失败可能是以下原因之一：
+1. 网络连接问题：`Recv failure: Connection was reset` 表明连接被重置
+2. Git凭证配置问题：可能需要配置个人访问令牌(PAT)
+3. GitHub仓库权限问题：确保您拥有仓库的写入权限
+
+## 解决方案步骤
+
+### 步骤1：检查网络连接
+- 确认您可以访问 GitHub 网站 (https://github.com)
+- 尝试 ping GitHub：打开命令提示符，输入 `ping github.com`
+- 如果网络有问题，请检查您的网络设置或稍后再试
+
+### 步骤2：确认Git凭证配置
+- 检查是否已配置Git用户名和邮箱：
+  ```
+  git config --global user.name
+  git config --global user.email
+  ```
+- 如果未配置，请设置：
+  ```
+  git config --global user.name "您的GitHub用户名"
+  git config --global user.email "您的GitHub注册邮箱"
+  ```
+- 确保已配置GitHub个人访问令牌(PAT)作为密码替代品
+  - 访问 https://github.com/settings/tokens 创建PAT
+  - 确保勾选 "repo" 权限
+  - 妥善保存生成的令牌
+
+### 步骤3：配置凭证助手
+- 配置Git缓存凭证，避免每次操作都需要输入：
+  ```
+  git config --global credential.helper cache
+  git config --global credential.helper 'cache --timeout=3600'
+  ```
+
+### 步骤4：尝试再次推送
+- 在项目目录中打开命令提示符
+- 执行推送命令：
+  ```
+  git push -u origin main
+  ```
+- 当提示输入用户名时，输入您的GitHub用户名
+- 当提示输入密码时，输入您生成的个人访问令牌(PAT)
+
+### 步骤5：备选方案 - 使用SSH连接
+如果HTTPS连接持续失败，考虑使用SSH连接：
+1. 生成SSH密钥对：
+   ```
+   ssh-keygen -t ed25519 -C "您的GitHub邮箱"
+   ```
+2. 将公钥添加到GitHub账户：
+   - 复制公钥内容：`type %USERPROFILE%\.ssh\id_ed25519.pub`
+   - 访问 https://github.com/settings/keys 添加公钥
+3. 更新远程仓库URL：
+   ```
+   git remote set-url origin git@github.com:swzwsj/sheep-elimination-game.git
+   ```
+4. 再次尝试推送：
+   ```
+   git push -u origin main
+   ```
+
+## 额外帮助
+- 如果问题仍然存在，请访问 GitHub 帮助中心：https://docs.github.com/en
+- 或查看 Git 官方文档：https://git-scm.com/docs
